@@ -54,7 +54,7 @@ def monitor_integrity(target_dir, interval=3):
                 else:
                     current_hash = get_file_hash(filepath)
                     if current_hash != old_hash:
-                        print(f"[NEW FILE] New file added: {filepath}")
+                        print(f"[MODIFIED] File modefified {filepath}")
 
             time.sleep(interval)
     except KeyboardInterrupt:
@@ -64,7 +64,7 @@ def main():
     parser = argparse.ArgumentParser(description="JSON-based File Integrity Monitor (FIM)")
     parser.add_argument("-d", "--dir", default=".", help="Folder to watch (Default: current folder)")  
     parser.add_argument("--setup", action="store_true", help="Create a new baseline (hash database)")  
-    parser.add_argument("--monitor", action="store_true", help="Start file integrity monitoring)")
+    parser.add_argument("--monitor", action="store_true", help="Start file integrity monitoring")
     parser.add_argument("-i", "--interval", type=int, default=3, help="Tracking interval in seconds (Default: 3s)")
 
     args = parser.parse_args()
