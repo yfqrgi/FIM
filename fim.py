@@ -17,6 +17,20 @@ def get_file_hash(filepath):
         print(f"[!] Cannot hash {filepath}: {e}")
         return None
 
+def scan_directory(target_dir, baseline_path):
+    snapshot = {}
+    for root, _, files in os.walk(target_dir):
+        for file in files:
+            filepath = os.path.join(root, file)
+            if os.path.abspath(filepath) == baseline_path:
+                continue
+
+            rel_path = os.path.relpath(filepath, target_dir)
+            file_hash = get_file_hash(  filepath)
+            if file_hash:
+                snapshot[rel_path] = file_hash
+    return snapshot
+
 def create_baseline(target_dir):
     abs_target = os.path.abspath(target_dir)
     baseline_path = os.path.join(abs_target, BASELINE_FILE)
@@ -39,20 +53,6 @@ def create_baseline(target_dir):
         json.dump(baseline, f, indent=4)
 
     print(f"Baseline saved: {len(baseline)} files written to {baseline_path}")
-
-def scan_directory(target_dir, baseline_path):
-    snapshot = {}
-    for root, _, files in os.walk(target_dir):
-        for file in files:
-            filepath = os.path.join(root, file)
-            if os.path.abspath(filepath) == baseline_path:
-                continue
-
-            rel_path = os.path.relpath(filepath, target_dir)
-            file_hash = get_file_hash(  filepath)
-            if file_hash:
-                snapshot[rel_path] = file_hash
-    return snapshot
 
 def monitor_integrity(target_dir, interval=3):
     abs_target = os.path.abspath(target_dir)
