@@ -47,7 +47,7 @@ def create_baseline(target_dir):
             rel_path = os.path.relpath(filepath, abs_target)
             file_hash = get_file_hash(filepath)
             if file_hash:
-                baseline[rel_path] - file_hash
+                baseline[rel_path] = file_hash
 
     with open(baseline_path, "w", encoding="utf-8") as f:
         json.dump(baseline, f, indent=4)
