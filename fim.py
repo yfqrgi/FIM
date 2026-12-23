@@ -18,23 +18,27 @@ def get_file_hash(filepath):
         return None
 
 def create_baseline(target_dir):
+    abs_target = os.path.abspath(target_dir)
+    baseline_path = os.path.join(abs_target, BASELINE_FILE)
     baseline = {}
-    print(f"[+] Creating Baseline for folder '{target_dir}'...")
 
-    for root, _, files in os.walk(target_dir):
+    print(f"[+] Creating Baseline for folder '{abs_target}'...")
+
+    for root, _, files in os.walk(abs_target):
         for file in files:
-            if file == BASELINE_FILE:
+            filepath = os.path.join(root, file)
+            if os.path.abspath(filepath) == baseline_path:
                 continue
 
-            filepath = os.path.join(root, file)
+            rel_path = os.path.relpath(filepath, abs_target)
             file_hash = get_file_hash(filepath)
             if file_hash:
-                baseline[filepath] = file_hash
+                baseline[rel_path] - file_hash
 
-    with open(BASELINE_FILE, "w") as f:
+    with open(baseline_path, "w", encoding="utf-8") as f:
         json.dump(baseline, f, indent=4)
 
-    print(f"Baseline saved: {len(baseline)} files written to {BASELINE_FILE}")
+    print(f"Baseline saved: {len(baseline)} files written to {baseline_path}")
 
 def monitor_integrity(target_dir, interval=3):
     if not os.path.exists(BASELINE_FILE):
