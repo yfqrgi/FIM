@@ -13,7 +13,7 @@ def get_file_hash(filepath):
             while chunk := f.read(8192):
                 hasher.update(chunk)
         return hasher.hexdigest()
-    except FileNotFoundError:
+    except (FileNotFoundError, PermissionError, IsADirectoryError, OSError):
         print("File not found")
         return None
 
