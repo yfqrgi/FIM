@@ -13,8 +13,8 @@ def get_file_hash(filepath):
             while chunk := f.read(8192):
                 hasher.update(chunk)
         return hasher.hexdigest()
-    except (FileNotFoundError, PermissionError, IsADirectoryError, OSError):
-        print("File not found")
+    except (FileNotFoundError, PermissionError, IsADirectoryError, OSError) as e:
+        print(f"[!] Cannot hash {filepath}: {e}")
         return None
 
 def create_baseline(target_dir):
