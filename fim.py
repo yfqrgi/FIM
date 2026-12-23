@@ -65,6 +65,7 @@ def monitor_integrity(target_dir, interval=3):
     with open(baseline_path, 'r', encoding="utf-8") as f:
         baseline = json.load(f)
 
+    reported = set()
     print(f"[=] Monitoring started (with interval {interval}s). To stop: Ctrl+C\n" + "-"*60)
 
     try:
@@ -73,13 +74,22 @@ def monitor_integrity(target_dir, interval=3):
             
             for path, old_hash in baseline.items():
                 if path not in current:
-                    print(f"[DELETED] {path}")
+                    key = ("DELETED", path, old_hash)
+                    if key not in reported:
+                        print(f"[DELETED] {path}")
+                        reported.add(key)
                 elif current[path] != old_hash:
-                    print(f"[MODIFIED] {path}")
+                    key = ("MODIFIED", path, current[path])
+                    if key not in reported:
+                        print(f"[MODIFIED] {path}")
+                        reported.add(key)
             
-            for path in current:
+            for path, new_hash in current.items():
                 if path not in baseline:
-                    print(f"[NEW FILE] {path}")
+                    key = ("NEW", path, new_hash)
+                    if key not in reported:
+                        print(f"[NEW FILE] {path}")
+                        reported.add(key)
 
             time.sleep(interval)
     except KeyboardInterrupt:
