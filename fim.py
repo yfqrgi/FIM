@@ -40,6 +40,20 @@ def create_baseline(target_dir):
 
     print(f"Baseline saved: {len(baseline)} files written to {baseline_path}")
 
+def scan_directory(target_dir, baseline_path):
+    snapshot = {}
+    for root, _, files, in os.walk(target_dir):
+        for file in files:
+            filepath = os.path.join(root, file)
+            if os.path.abspath(filepath) == baseline_path:
+                continue
+
+            rel_path = os.path.relpath(filepath, target_dir)
+            file_hash = get_file_hash(  filepath)
+            if file_hash:
+                snapshot[rel_path] = file_hash
+    return snapshot
+
 def monitor_integrity(target_dir, interval=3):
     if not os.path.exists(BASELINE_FILE):
         print(f"[!] {BASELINE_FILE} not found! First run --setup mode")
