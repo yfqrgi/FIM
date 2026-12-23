@@ -42,7 +42,7 @@ def create_baseline(target_dir):
 
 def scan_directory(target_dir, baseline_path):
     snapshot = {}
-    for root, _, files, in os.walk(target_dir):
+    for root, _, files in os.walk(target_dir):
         for file in files:
             filepath = os.path.join(root, file)
             if os.path.abspath(filepath) == baseline_path:
@@ -55,24 +55,31 @@ def scan_directory(target_dir, baseline_path):
     return snapshot
 
 def monitor_integrity(target_dir, interval=3):
-    if not os.path.exists(BASELINE_FILE):
-        print(f"[!] {BASELINE_FILE} not found! First run --setup mode")
+    abs_target = os.path.abspath(target_dir)
+    baseline_path = os.path.join(abs_target, BASELINE_FILE)
+
+    if not os.path.exists(baseline_path):
+        print(f"[!] {baseline_path} not found! First run --setup mode")
         return
 
-    with open(BASELINE_FILE, 'r') as f:
+    with open(baseline_path, 'r', encoding="utf-8") as f:
         baseline = json.load(f)
 
     print(f"[=] Monitoring started (with interval {interval}s). To stop: Ctrl+C\n" + "-"*60)
 
     try:
         while True:
-            for filepath, old_hash in baseline.items():
-                if not os.path.exists(filepath):
-                    print(f"[DELETED] File deleted {filepath}")
-                else:
-                    current_hash = get_file_hash(filepath)
-                    if current_hash != old_hash:
-                        print(f"[MODIFIED] File modefified {filepath}")
+            current = scan_directory(abs_target, baseline_path)
+            
+            for path, old_hash in baseline.items():
+                if path not in current:
+                    print(f"[DELETED] {path}")
+                elif current[path] != old_hash:
+                    print(f"[MODIFIED] {path}")
+            
+            for path in current:
+                if path not in baseline:
+                    print(f"[NEW FILE] {path}")
 
             time.sleep(interval)
     except KeyboardInterrupt:
