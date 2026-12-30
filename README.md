@@ -13,14 +13,14 @@ A Python-based File Integrity Monitor that tracks directory changes in real-time
 ### 1. Create Baseline
 Generates initial SHA-256 signatures for all files in the directory:
 ```bash
-python fim.py --setup
+python3 fim.py --setup      # On Windows: python fim.py --setup
 ```
 
 ## Start Live Monitoring
 
 Monitors the directory every 3 seconds for modifications, deletions, or new files:
 ```bash
-python fim.py --monitor
+python3 fim.py --monitor    # On Windows: python fim.py --monitor
 ```
 
 ## Command Options
